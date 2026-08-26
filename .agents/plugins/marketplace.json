@@ -1,0 +1,20 @@
+{
+  "name": "zytsyj-best-value",
+  "interface": {
+    "displayName": "Zytsyj Best Value"
+  },
+  "plugins": [
+    {
+      "name": "best-value-xianyu",
+      "source": {
+        "source": "local",
+        "path": "./plugins/best-value-xianyu"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Shopping"
+    }
+  ]
+}

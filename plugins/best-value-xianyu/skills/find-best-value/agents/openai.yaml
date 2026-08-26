@@ -1,0 +1,4 @@
+interface:
+  display_name: "性价比擂台"
+  short_description: "逐轮刷新实时价格、统一商品配置与成色并寻找预算内最优选择"
+  default_prompt: "使用 $find-best-value 在我的预算和用途约束下逐轮查价、统一配置并找出当前最值得买的商品。"

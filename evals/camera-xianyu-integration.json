@@ -1,0 +1,62 @@
+{
+  "scenario": {
+    "start_allowed": true,
+    "freshness": "always-refresh"
+  },
+  "events": [
+    {"type": "contract_aligned"},
+    {
+      "type": "round_start",
+      "round": 1,
+      "benchmark": "Sony A5000 + 16-50 OSS",
+      "champion_before": "Sony A5000 + 16-50 OSS",
+      "challenger": "Samsung NX300M + 18-55 OIS"
+    },
+    {"type": "spec_research", "round": 1},
+    {"type": "xianyu_status", "logged_in": true},
+    {
+      "type": "xianyu_search",
+      "round": 1,
+      "subject": "Sony A5000 + 16-50 OSS",
+      "snapshot_id": "xianyu-a5000-r1"
+    },
+    {
+      "type": "price_assign",
+      "round": 1,
+      "role": "benchmark",
+      "snapshot_id": "xianyu-a5000-r1"
+    },
+    {
+      "type": "price_assign",
+      "round": 1,
+      "role": "champion",
+      "snapshot_id": "xianyu-a5000-r1"
+    },
+    {
+      "type": "normalize",
+      "round": 1,
+      "snapshot_id": "xianyu-a5000-r1"
+    },
+    {
+      "type": "xianyu_search",
+      "round": 1,
+      "subject": "Samsung NX300M + 18-55 OIS",
+      "snapshot_id": "xianyu-nx300m-r1"
+    },
+    {
+      "type": "price_assign",
+      "round": 1,
+      "role": "challenger",
+      "snapshot_id": "xianyu-nx300m-r1"
+    },
+    {
+      "type": "normalize",
+      "round": 1,
+      "snapshot_id": "xianyu-nx300m-r1"
+    },
+    {"type": "compare", "round": 1, "target": "benchmark"},
+    {"type": "compare", "round": 1, "target": "champion"},
+    {"type": "verdict", "round": 1},
+    {"type": "checkpoint", "round": 1}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "xianyu_price_source": {
+      "args": [],
+      "command": "./scripts/launch_mcp",
+      "cwd": ".",
+      "enabled": true,
+      "env_vars": [
+        "XIANYU_SPIDER_DIR",
+        "XIANYU_PYTHON",
+        "XIANYU_MIN_INTERVAL_SECONDS",
+        "XIANYU_STATE_DIR",
+        "PYTHONPATH",
+        "HOME",
+        "USERPROFILE",
+        "PATH"
+      ],
+      "startup_timeout_sec": 10,
+      "tool_timeout_sec": 180
+    }
+  }
+}

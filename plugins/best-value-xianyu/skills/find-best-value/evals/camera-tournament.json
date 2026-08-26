@@ -1,0 +1,19 @@
+{
+  "scenario": {
+    "benchmark": "Sony A5000 + 16-50 OSS",
+    "start_allowed": true,
+    "freshness": "always-refresh"
+  },
+  "events": [
+    {"type": "contract_aligned"},
+    {"type": "round_start", "round": 1, "challenger": "Samsung NX300M + 18-55 OIS"},
+    {"type": "spec_research", "round": 1},
+    {"type": "price_query", "round": 1, "role": "benchmark", "fetched_at": "2026-08-26T00:00:00+08:00"},
+    {"type": "price_query", "round": 1, "role": "champion", "fetched_at": "2026-08-26T00:00:00+08:00"},
+    {"type": "price_query", "round": 1, "role": "challenger", "fetched_at": "2026-08-26T00:00:00+08:00"},
+    {"type": "compare", "round": 1, "target": "benchmark"},
+    {"type": "compare", "round": 1, "target": "champion"},
+    {"type": "verdict", "round": 1},
+    {"type": "checkpoint", "round": 1}
+  ]
+}

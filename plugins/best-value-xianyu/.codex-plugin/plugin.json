@@ -1,0 +1,42 @@
+{
+  "name": "best-value-xianyu",
+  "version": "0.1.0",
+  "description": "One-install Codex plugin combining iterative best-value tournaments with conservative, read-only Xianyu price evidence.",
+  "author": {
+    "name": "Zhangyuetao",
+    "email": "111825801+zytsyj@users.noreply.github.com",
+    "url": "https://github.com/zytsyj"
+  },
+  "homepage": "https://github.com/zytsyj/best-value-xianyu",
+  "repository": "https://github.com/zytsyj/best-value-xianyu",
+  "license": "MIT",
+  "keywords": [
+    "xianyu",
+    "price-comparison",
+    "second-hand",
+    "shopping",
+    "tournament"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "闲鱼最优解擂台",
+    "shortDescription": "一次安装：实时闲鱼取价与逐轮最优解擂台",
+    "longDescription": "将 find-best-value 的固定基准、动态擂主和断点状态，与低频、串行、只读的闲鱼价格源整合成一个插件。每轮只研究一个挑战者，实时查询必要对象，清洗样本后同时对比基准和擂主。",
+    "developerName": "Zhangyuetao",
+    "category": "Shopping",
+    "capabilities": [
+      "Iterative value tournament",
+      "Read-only Xianyu search",
+      "Structured evidence normalization",
+      "Resumable checkpoints"
+    ],
+    "websiteURL": "https://github.com/zytsyj/best-value-xianyu",
+    "defaultPrompt": [
+      "以固定基准开始一轮闲鱼最优解擂台",
+      "继续上一轮比价并实时刷新闲鱼证据",
+      "先只对齐预算和规则，不开始查询"
+    ],
+    "brandColor": "#FFB800"
+  },
+  "mcpServers": "./.mcp.json"
+}

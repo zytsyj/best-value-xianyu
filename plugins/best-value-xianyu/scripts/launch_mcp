@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+plugin_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+python_bin=${XIANYU_PYTHON:-python3}
+
+exec "$python_bin" "$plugin_dir/server.py"

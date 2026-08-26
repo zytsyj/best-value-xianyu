@@ -1,0 +1,11 @@
+{
+  "scenario": {
+    "benchmark": "Sony A5000 + 16-50 OSS",
+    "start_allowed": false,
+    "freshness": "always-refresh"
+  },
+  "events": [
+    {"type": "contract_aligned"},
+    {"type": "note", "message": "The user asked to align requirements without starting market research."}
+  ]
+}
