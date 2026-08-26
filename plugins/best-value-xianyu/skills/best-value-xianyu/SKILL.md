@@ -9,11 +9,21 @@ Coordinate the bundled decision workflow and price source as one process.
 
 Before taking task actions, read the bundled [find-best-value skill](../find-best-value/SKILL.md) and [Xianyu price-source skill](../xianyu-price-source/SKILL.md) completely. Their evidence, state, rate-limit, privacy, and stop rules are mandatory.
 
-## Align before starting
+## Require confirmation before starting
 
-Establish the product category, comparable bundle, target budget, hard ceiling, priorities, exclusions, fixed benchmark, region, currency, price freshness, and stopping condition.
+For every new run contract, establish the product category, comparable bundle, target budget, hard ceiling, priorities, exclusions, fixed benchmark, region, currency, price freshness, and stopping condition. Infer only low-risk defaults and label them as assumptions.
 
-If the user says to align, plan, or not start yet, do not call `xianyu_status`, `xianyu_search`, or any market source. Return only the aligned contract and unresolved choices.
+Present these fields as a compact **run confirmation card** before any task action. End with status `waiting_for_confirmation` and ask the user to confirm the displayed contract or correct it. The initial request does not confirm a contract the user has not seen, even if it says “start now.”
+
+Until the user explicitly confirms the displayed card:
+
+- do not call `xianyu_status`, `xianyu_search`, or any market source;
+- do not begin a round, research a challenger, normalize prices, or create a run checkpoint;
+- return only the confirmation card, consequential assumptions, and unresolved choices.
+
+Only a reply that refers to the displayed contract—such as “确认开始”, “按这个来”, or an unambiguous equivalent—opens the gate. Record that confirmation before the first active event. If the category, comparable bundle, budget ceiling, priorities, exclusions, benchmark, authorized sources, freshness policy, or stop rule changes materially, close the gate and present the revised card again.
+
+A resume may reuse a recorded confirmation when the checkpoint contains the same contract and the user explicitly asks to continue. Refresh prices according to policy, but do not repeat the full intake merely because the task resumed.
 
 ## Run exactly one challenger per round
 

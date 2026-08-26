@@ -16,11 +16,11 @@ Run a decision-oriented value tournament. The outcome is not the lowest listing 
 - **Listing hunt:** The product decision is already made; refresh the market and identify plausible listings and verification questions.
 - **Resume:** Continue from a checkpoint, treating price evidence according to its freshness policy.
 
-If the user explicitly asks only to align or plan, establish the run contract and stop. Do not start market queries yet.
+Every new mode starts behind the confirmation gate below. If the user asks only to align or plan, establish the run contract and stop.
 
 ## Establish the run contract
 
-Collect only information that can materially change the result. Read [references/intake.md](references/intake.md) when requirements are incomplete or the run is long. Infer reasonable defaults, state consequential assumptions, and avoid turning every optional preference into a blocking question.
+Collect only information that can materially change the result. Read [references/intake.md](references/intake.md) for every new run contract. Infer reasonable low-risk defaults, state consequential assumptions, and avoid turning every optional preference into a blocking question.
 
 At minimum establish:
 
@@ -30,6 +30,16 @@ At minimum establish:
 - fixed benchmark, or permission to select one;
 - authorized price sources and freshness policy;
 - run limit or stopping condition for tournament mode.
+
+## Open the confirmation gate
+
+Before research, market access, a round start, or checkpoint creation, show the completed run confirmation card from [references/intake.md](references/intake.md). Mark it `waiting_for_confirmation` and stop.
+
+The user must explicitly confirm that displayed card in a subsequent reply. An initial instruction such as “start immediately” does not confirm an unseen contract. Do not treat silence, lack of corrections, prior conversations, or inferred intent as confirmation.
+
+After confirmation, record `contract_confirmed` before the first active event and proceed. Material changes to category, comparable bundle, hard ceiling, priorities, exclusions, benchmark, authorized sources, freshness policy, or stop rule invalidate the confirmation and require a revised card.
+
+On resume, a checkpoint may carry the confirmation only when its saved contract is unchanged and the user explicitly asks to continue. Price freshness is still recalculated normally.
 
 ## Preserve these invariants
 

@@ -57,17 +57,38 @@ def validate_trace(trace: Dict[str, Any]) -> Dict[str, Any]:
     if not isinstance(start_allowed, bool):
         raise IntegrationTraceError("scenario.start_allowed must be boolean")
     if not start_allowed:
-        if any(event.get("type") in ACTIVE_TYPES for event in events[1:]):
+        if any(
+            event.get("type") in ACTIVE_TYPES
+            or event.get("type") == "contract_confirmed"
+            for event in events[1:]
+        ):
             raise IntegrationTraceError("alignment-only trace performed active work")
         return {"valid": True, "alignment_only": True, "rounds": 0}
 
-    supported = ACTIVE_TYPES | {"contract_aligned", "note"}
+    supported = ACTIVE_TYPES | {"contract_aligned", "contract_confirmed", "note"}
     for index, event in enumerate(events):
         if not isinstance(event, dict):
             raise IntegrationTraceError(f"events[{index}] must be an object")
         event_type = nonempty(event.get("type"), f"events[{index}].type")
         if event_type not in supported:
             raise IntegrationTraceError(f"unsupported event type: {event_type}")
+
+    confirmations = [
+        index
+        for index, event in enumerate(events)
+        if event["type"] == "contract_confirmed"
+    ]
+    active_indices = [
+        index for index, event in enumerate(events) if event["type"] in ACTIVE_TYPES
+    ]
+    if len(confirmations) != 1:
+        raise IntegrationTraceError(
+            "active trace needs exactly one contract_confirmed event"
+        )
+    if active_indices and confirmations[0] > min(active_indices):
+        raise IntegrationTraceError(
+            "contract_confirmed must precede every active event"
+        )
 
     statuses = [index for index, event in enumerate(events) if event["type"] == "xianyu_status"]
     searches = [index for index, event in enumerate(events) if event["type"] == "xianyu_search"]

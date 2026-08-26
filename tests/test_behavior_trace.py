@@ -31,6 +31,7 @@ class BehaviorTraceTests(unittest.TestCase):
             },
             "events": [
                 {"type": "contract_aligned"},
+                {"type": "contract_confirmed"},
                 {"type": "round_start", "round": 1, "challenger": "NX300M"},
                 {"type": "spec_research", "round": 1},
                 {"type": "price_query", "round": 1, "role": "benchmark", "fetched_at": timestamp},
@@ -52,6 +53,23 @@ class BehaviorTraceTests(unittest.TestCase):
         trace = self.valid_trace()
         trace["scenario"]["start_allowed"] = False
         with self.assertRaisesRegex(MODULE.TraceError, "alignment-only"):
+            MODULE.validate_trace(trace)
+
+    def test_active_run_requires_explicit_confirmation(self):
+        trace = self.valid_trace()
+        trace["events"] = [
+            event
+            for event in trace["events"]
+            if event.get("type") != "contract_confirmed"
+        ]
+        with self.assertRaisesRegex(MODULE.TraceError, "contract_confirmed"):
+            MODULE.validate_trace(trace)
+
+    def test_confirmation_must_precede_active_work(self):
+        trace = self.valid_trace()
+        confirmation = trace["events"].pop(1)
+        trace["events"].insert(3, confirmation)
+        with self.assertRaisesRegex(MODULE.TraceError, "precede every active"):
             MODULE.validate_trace(trace)
 
     def test_missing_champion_price_refresh_is_rejected(self):

@@ -6,6 +6,7 @@
   },
   "events": [
     {"type": "contract_aligned"},
+    {"type": "contract_confirmed"},
     {"type": "round_start", "round": 1, "challenger": "Samsung NX300M + 18-55 OIS"},
     {"type": "spec_research", "round": 1},
     {"type": "price_query", "round": 1, "role": "benchmark", "fetched_at": "2026-08-26T00:00:00+08:00"},

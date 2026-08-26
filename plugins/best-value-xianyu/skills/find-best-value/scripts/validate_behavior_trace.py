@@ -68,19 +68,34 @@ def validate_trace(trace: Dict[str, Any]) -> Dict[str, Any]:
         "checkpoint",
     }
     if not start_allowed:
-        forbidden = [event for event in events if event.get("type") in active_types]
+        forbidden = [
+            event
+            for event in events
+            if event.get("type") in active_types
+            or event.get("type") in {"contract_confirmed", "requery"}
+        ]
         if forbidden:
             raise TraceError("alignment-only scenario started market or round work")
         return {"valid": True, "rounds": 0, "alignment_only": True}
 
     round_events = {}
     last_round_seen = 0
+    confirmation_indices = []
+    active_indices = []
     for index, event in enumerate(events[1:], start=1):
         if not isinstance(event, dict):
             raise TraceError(f"events[{index}] must be a JSON object")
         event_type = nonempty_string(event.get("type"), f"events[{index}].type")
-        if event_type not in active_types and event_type not in {"note", "requery"}:
+        if event_type not in active_types and event_type not in {
+            "contract_confirmed",
+            "note",
+            "requery",
+        }:
             raise TraceError(f"events[{index}] has unsupported type: {event_type}")
+        if event_type == "contract_confirmed":
+            confirmation_indices.append(index)
+        if event_type in active_types or event_type == "requery":
+            active_indices.append(index)
         if "benchmark" in event and event["benchmark"] != benchmark:
             raise TraceError(f"events[{index}] changed the fixed benchmark")
         if event_type in active_types or event_type == "requery":
@@ -91,6 +106,11 @@ def validate_trace(trace: Dict[str, Any]) -> Dict[str, Any]:
                 raise TraceError("round numbers must be sequential")
             last_round_seen = max(last_round_seen, round_number)
             round_events.setdefault(round_number, []).append((index, event))
+
+    if len(confirmation_indices) != 1:
+        raise TraceError("active run needs exactly one contract_confirmed event")
+    if active_indices and confirmation_indices[0] > min(active_indices):
+        raise TraceError("contract_confirmed must precede every active event")
 
     if not round_events:
         raise TraceError("start_allowed tournament contains no rounds")

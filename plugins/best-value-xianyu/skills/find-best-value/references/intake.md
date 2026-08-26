@@ -1,6 +1,6 @@
 # Intake and Run Contract
 
-Use this reference when starting a tournament, when the request is underspecified, or when a long run needs a resumable contract. Ask only for missing information that could materially redirect the search.
+Use this reference for every new run contract, when the request is underspecified, or when a long run needs a resumable contract. Ask only for missing information that could materially redirect the search.
 
 ## Required decision inputs
 
@@ -43,11 +43,12 @@ Use these only when the user has not supplied a preference and the assumption is
 - Retain listing IDs, URLs, timestamps, prices, and rejection reasons for audit, but never retain authentication secrets.
 - Prefer reversible checkpoint files for long runs; keep short comparisons in conversation only.
 
-## Run contract
+## Run confirmation card
 
-Before a long tournament, summarize the contract compactly:
+Before any quick comparison, tournament, or listing hunt becomes active, summarize the contract compactly:
 
 ```text
+Mode:
 Category/bundle:
 Target / ceiling:
 Market:
@@ -58,9 +59,16 @@ Initial champion:
 Price sources and freshness:
 Round or stop rule:
 Checkpoint mode:
+Consequential assumptions:
+Unresolved choices:
+Status: waiting_for_confirmation
 ```
 
-If the user says “do not start yet,” return only this contract, open questions, and planned evidence routes.
+End with one direct instruction: “请确认这张需求卡，或指出要修改的字段。” Do not start research, status checks, price queries, normalization, or checkpoint creation in the same response.
+
+Confirmation is valid only after the card has been shown and the user replies with “确认开始”, “按这个来”, or another unambiguous reference to that card. An initial request to start immediately is not confirmation of an unseen card.
+
+If a confirmed field that can materially change the result is revised, issue a new card with `waiting_for_confirmation`. A resumed checkpoint may retain `confirmed` only when the saved contract is unchanged and the user explicitly asks to continue.
 
 ## Minimal invocation example
 

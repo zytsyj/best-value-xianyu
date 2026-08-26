@@ -1,6 +1,6 @@
 {
   "name": "best-value-xianyu",
-  "version": "0.2.0",
+  "version": "0.2.0+codex.20260826084447",
   "description": "Self-contained Codex plugin combining iterative best-value tournaments with conservative, read-only Xianyu price evidence.",
   "author": {
     "name": "Zhangyuetao",
@@ -19,9 +19,9 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "闲鱼最优解擂台",
-    "shortDescription": "内置闲鱼取价与逐轮最优解擂台",
-    "longDescription": "内置精简闲鱼后端，将固定基准、动态擂主和断点状态与低频、串行、只读的实时价格证据整合成一个插件。首次只需在官方页面扫码登录，不再安装或配置第三方爬虫。",
+    "displayName": "\u95f2\u9c7c\u6700\u4f18\u89e3\u64c2\u53f0",
+    "shortDescription": "\u5185\u7f6e\u95f2\u9c7c\u53d6\u4ef7\u4e0e\u9010\u8f6e\u6700\u4f18\u89e3\u64c2\u53f0",
+    "longDescription": "\u5185\u7f6e\u7cbe\u7b80\u95f2\u9c7c\u540e\u7aef\uff0c\u5c06\u56fa\u5b9a\u57fa\u51c6\u3001\u52a8\u6001\u64c2\u4e3b\u548c\u65ad\u70b9\u72b6\u6001\u4e0e\u4f4e\u9891\u3001\u4e32\u884c\u3001\u53ea\u8bfb\u7684\u5b9e\u65f6\u4ef7\u683c\u8bc1\u636e\u6574\u5408\u6210\u4e00\u4e2a\u63d2\u4ef6\u3002\u9996\u6b21\u53ea\u9700\u5728\u5b98\u65b9\u9875\u9762\u626b\u7801\u767b\u5f55\uff0c\u4e0d\u518d\u5b89\u88c5\u6216\u914d\u7f6e\u7b2c\u4e09\u65b9\u722c\u866b\u3002",
     "developerName": "Zhangyuetao",
     "category": "Shopping",
     "capabilities": [
@@ -33,9 +33,9 @@
     ],
     "websiteURL": "https://github.com/zytsyj/best-value-xianyu",
     "defaultPrompt": [
-      "以固定基准开始一轮闲鱼最优解擂台",
-      "继续上一轮比价并实时刷新闲鱼证据",
-      "先只对齐预算和规则，不开始查询"
+      "\u4ee5\u56fa\u5b9a\u57fa\u51c6\u5f00\u59cb\u4e00\u8f6e\u95f2\u9c7c\u6700\u4f18\u89e3\u64c2\u53f0",
+      "\u7ee7\u7eed\u4e0a\u4e00\u8f6e\u6bd4\u4ef7\u5e76\u5b9e\u65f6\u5237\u65b0\u95f2\u9c7c\u8bc1\u636e",
+      "\u5148\u53ea\u5bf9\u9f50\u9884\u7b97\u548c\u89c4\u5219\uff0c\u4e0d\u5f00\u59cb\u67e5\u8be2"
     ],
     "brandColor": "#FFB800"
   },

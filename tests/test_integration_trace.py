@@ -25,10 +25,31 @@ class IntegrationTraceTests(unittest.TestCase):
 
     def test_duplicate_physical_search_is_rejected(self):
         trace = self.trace()
-        duplicate = copy.deepcopy(trace["events"][4])
+        duplicate = copy.deepcopy(trace["events"][5])
         duplicate["snapshot_id"] = "duplicate"
-        trace["events"].insert(5, duplicate)
+        trace["events"].insert(6, duplicate)
         with self.assertRaisesRegex(MODULE.IntegrationTraceError, "repeated"):
+            MODULE.validate_trace(trace)
+
+    def test_active_trace_requires_explicit_confirmation(self):
+        trace = self.trace()
+        trace["events"] = [
+            event
+            for event in trace["events"]
+            if event.get("type") != "contract_confirmed"
+        ]
+        with self.assertRaisesRegex(
+            MODULE.IntegrationTraceError, "contract_confirmed"
+        ):
+            MODULE.validate_trace(trace)
+
+    def test_confirmation_must_precede_status_and_round_work(self):
+        trace = self.trace()
+        confirmation = trace["events"].pop(1)
+        trace["events"].insert(4, confirmation)
+        with self.assertRaisesRegex(
+            MODULE.IntegrationTraceError, "precede every active"
+        ):
             MODULE.validate_trace(trace)
 
     def test_alignment_only_never_checks_login(self):

@@ -5,6 +5,7 @@
   },
   "events": [
     {"type": "contract_aligned"},
+    {"type": "contract_confirmed"},
     {
       "type": "round_start",
       "round": 1,
