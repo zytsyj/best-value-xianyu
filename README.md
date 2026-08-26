@@ -1,53 +1,88 @@
-# 闲鱼最优解擂台
+<div align="center">
+  <img src="./assets/readme-hero.svg" width="100%" alt="闲鱼最优解擂台：实时查价、逐轮打擂、寻找预算内真正值得买的商品">
 
-这是一个可一次安装的 Codex 插件，将严谨的“逐轮比价擂台”和实时、低频、只读的闲鱼价格证据整合在一起。
+  <br>
 
-安装一个插件后，你可以让 Codex 每轮只研究一个挑战者，同时对比固定基准和当前擂主；它会重新获取本轮所需的闲鱼样本、剔除污染结果、给出胜负结论，并保存可继续执行的检查点。
+  <a href="https://github.com/zytsyj/best-value-xianyu/actions/workflows/validate.yml"><img src="https://github.com/zytsyj/best-value-xianyu/actions/workflows/validate.yml/badge.svg" alt="构建状态"></a>
+  <a href="https://github.com/zytsyj/best-value-xianyu/releases"><img src="https://img.shields.io/github/v/release/zytsyj/best-value-xianyu?color=ffb800&label=release" alt="最新版本"></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/闲鱼-只读查询-ffb800" alt="闲鱼只读查询">
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/zytsyj/best-value-xianyu?color=2ea44f" alt="MIT License"></a>
 
-## 整合内容
+  <p><strong>不是批量抄价格，而是像真人做购买决策一样：查一个、分析一个、打一轮擂。</strong></p>
 
-| 内置组件 | 职责 |
+  <p>
+    <a href="#快速开始">快速开始</a> ·
+    <a href="#它解决什么问题">核心能力</a> ·
+    <a href="#工作流程">工作流程</a> ·
+    <a href="#安全边界">安全边界</a> ·
+    <a href="#开发与验证">开发说明</a>
+  </p>
+</div>
+
+> [!IMPORTANT]
+> 每轮只研究一个挑战者，并用本轮的新鲜闲鱼证据，同时对比固定基准和当前擂主。它寻找的是“预算内最值得买”，不是最低挂牌价。
+
+## 它解决什么问题
+
+| 🎯 固定基准 | 🥊 动态擂主 | 🐟 实时价格 |
+|---|---|---|
+| 基准始终不变，保证所有结论可以追溯 | 每轮胜者成为新擂主，下一轮继续接受挑战 | 使用你的本地登录态，低频、串行、只读查询闲鱼 |
+| **🧹 样本清洗** | **📷 真实使用优先** | **💾 可断点继续** |
+| 排除回收、求购、订金、故障、机身单卖和异常低价 | 把参数翻译成对拍照、人像、操控和持有风险的实际影响 | 每轮保存结论；恢复时旧价格自动视为过期 |
+
+整合包内置三个协作组件，但用户只需安装一个插件：
+
+| 内置组件 | 负责什么 |
 |---|---|
-| `best-value-xianyu` | 负责端到端调度 |
-| `find-best-value` | 负责擂台规则、价格归一化、状态管理和行为校验 |
-| `xianyu-price-source` | 负责登录态下的闲鱼只读查询、结果清洗和串行限速 |
-
-三个组件均完整维护在当前仓库中。用户只需添加一个 marketplace、安装一个插件，无需再下载其他比价 Skill 或闲鱼价格插件。
+| `$best-value-xianyu` | 调度完整的闲鱼最优解擂台 |
+| `$find-best-value` | 管理比较规则、价格归一化、擂主和检查点 |
+| `$xianyu-price-source` | 提供经过清洗和限速的闲鱼只读查询 |
 
 ## 工作流程
 
-```text
-对齐预算和规则
-  ↓
-选择一个挑战者
-  ↓
-检查一次闲鱼登录状态
-  ↓
-串行查询本轮需要的基准、擂主和挑战者
-  ↓
-清洗并人工审查价格证据
-  ↓
-同时对比固定基准和当前擂主
-  ↓
-给出胜负结论并保存检查点
-  ↓
-根据当前不确定性选择下一个挑战者
+```mermaid
+flowchart LR
+    U([预算与需求]) --> C[选择一个挑战者]
+    C --> S{本轮需要查询谁？}
+    S -->|固定基准| X[闲鱼低频查价]
+    S -->|当前擂主| X
+    S -->|挑战者| X
+    X --> N[统一套机配置<br/>剔除污染样本]
+    N --> B[对比固定基准]
+    N --> K[对比当前擂主]
+    B --> V{本轮判定}
+    K --> V
+    V --> W[更新擂主<br/>保存检查点]
+    W --> C
+
+    style U fill:#ffbf1f,stroke:#8a6500,color:#17130b
+    style V fill:#ffbf1f,stroke:#8a6500,color:#17130b
+    style W fill:#262015,stroke:#ffbf1f,color:#ffffff
 ```
 
-如果固定基准和当前擂主是同一套配置，一份新鲜价格快照会同时用于两个角色，不会向闲鱼重复发送完全相同的请求。如果二者不同，则分别刷新基准、擂主和挑战者。
+如果固定基准和当前擂主是同一套配置，一份新鲜快照会同时用于两个角色，不会重复向闲鱼发送完全相同的请求。二者不同时，才分别刷新三个对象。
 
-插件不会提前批量爬取大量候选，也不会持久化原始闲鱼响应。检查点只允许保存清洗后的价格锚点、排除理由、查询时间和置信度；任务恢复后，旧价格会自动视为过期证据。
+### 每轮固定输出
 
-## 前置条件
+1. 挑战者及统一后的套机配置。
+2. 核心参数与对实际拍摄的影响。
+3. 查询时间、价格区间、有效锚点和被排除的异常样本。
+4. 挑战者与固定基准的比较。
+5. 挑战者与当前擂主的比较。
+6. 胜负、置信度、合理入手价、风险和验机问题。
+7. 新擂主、下一位候选方向和可恢复检查点。
 
-- 支持插件的 Codex。
-- Python 3.10 或更高版本。
-- 单独下载并自行审查的 [`superboyyy/xianyu_spider`](https://github.com/superboyyy/xianyu_spider)。
-- 你有权使用的闲鱼账号。
+## 快速开始
 
-本地价格适配器基于上游提交 `f6b39380b583dcda54c730dc79f31fca8a2687c6` 开发。该爬虫是独立的第三方项目，使用前请自行检查其代码、许可证和平台条款。
+### 1. 准备本地闲鱼适配器
 
-### 配置本地闲鱼适配器
+<details>
+<summary><strong>展开安装 xianyu_spider</strong></summary>
+
+<br>
+
+前置要求：Python 3.10+，以及你有权使用的闲鱼账号。
 
 ```bash
 git clone https://github.com/superboyyy/xianyu_spider.git
@@ -60,9 +95,13 @@ playwright install chromium
 python spider.py login
 ```
 
-请使用爬虫提供的二维码或官方浏览器登录流程。不要把 Cookie、`session.json`、二维码链接或 token 粘贴到 Codex、GitHub Issue 或 Git 仓库中。
+请使用二维码或官方浏览器登录。不要把 Cookie、`session.json`、二维码链接或 token 粘贴到 Codex、GitHub Issue 或 Git 仓库。
 
-在启动 Codex 的环境中设置：
+该爬虫是独立第三方项目。使用前请自行审查其代码、许可证和平台条款。
+
+</details>
+
+### 2. 配置运行环境
 
 ```bash
 export XIANYU_SPIDER_DIR=/绝对路径/xianyu_spider
@@ -70,9 +109,12 @@ export XIANYU_PYTHON=/绝对路径/xianyu_spider/.venv/bin/python
 export XIANYU_MIN_INTERVAL_SECONDS=10
 ```
 
-请求间隔会被限制在 5～60 秒之间，默认及建议值为 10 秒。
+请求间隔强制限制在 5～60 秒之间，默认及建议值为 10 秒。
 
-如果在 macOS 中从桌面图标启动 Codex，可在启动 Codex 前设置当前登录会话的环境变量：
+<details>
+<summary><strong>macOS：从桌面图标启动 Codex</strong></summary>
+
+<br>
 
 ```bash
 launchctl setenv XIANYU_SPIDER_DIR /绝对路径/xianyu_spider
@@ -80,28 +122,23 @@ launchctl setenv XIANYU_PYTHON /绝对路径/xianyu_spider/.venv/bin/python
 launchctl setenv XIANYU_MIN_INTERVAL_SECONDS 10
 ```
 
-设置后彻底退出并重新打开 Codex。重新登录 macOS 后，可能需要再次设置这些 `launchctl` 变量。
+设置后彻底退出并重新打开 Codex。重新登录 macOS 后，可能需要再次设置这些变量。
 
-## 一次安装
+</details>
 
-以下命令已通过当前 Codex CLI 实际验证：
+### 3. 一次安装整合包
 
 ```bash
 codex plugin marketplace add zytsyj/best-value-xianyu
 codex plugin add best-value-xianyu@zytsyj-best-value
 ```
 
-安装完成后，请重新打开 Codex，并新建一个任务，让 Skill 和 MCP 服务完成加载。
+安装命令已通过当前 Codex CLI 实测。完成后请重新打开 Codex，并新建一个任务。
 
-如果以前单独安装过闲鱼价格源，请先卸载旧插件，避免出现两个同名的 `xianyu_search` 工具。此操作不会删除 GitHub 仓库、本地爬虫或登录数据：
+> [!NOTE]
+> 如果以前装过独立版 `xianyu-price-source`，可运行 `codex plugin remove xianyu-price-source@zytsyj-xianyu`，避免重复出现同名工具。此操作不会删除本地爬虫或登录数据。
 
-```bash
-codex plugin remove xianyu-price-source@zytsyj-xianyu
-```
-
-## 使用方法
-
-可以显式调用总调度 Skill，也可以直接用自然语言描述完整任务：
+### 4. 开始一场擂台
 
 ```text
 $best-value-xianyu
@@ -113,41 +150,50 @@ $best-value-xianyu
 同时对比 A5000 和当前擂主，每轮结束保存检查点。
 ```
 
-如果目前只想对齐规则、不希望立即查询：
+只对齐规则、暂不查询：
 
 ```text
 $best-value-xianyu 先只对齐预算、需求和擂台规则，不要开始查价格。
 ```
 
-如果只想查一次闲鱼价格，不需要进行擂台比较，可以调用整合包内的 `$xianyu-price-source`。
+## 三种使用方式
 
-## 每轮会做什么
+| 你的目标 | 调用方式 |
+|---|---|
+| 完整运行“查一个、分析一个、打一轮”的闲鱼擂台 | `$best-value-xianyu` |
+| 只查一次闲鱼在售价格，不进行擂台比较 | `$xianyu-price-source` |
+| 使用其他已授权价格来源运行通用比价擂台 | `$find-best-value` |
 
-每轮固定包含：
+## 价格证据如何处理
 
-1. 只选择并研究一个挑战者。
-2. 核对套机配置，避免把机身、故障机、配件或不同镜头混为一谈。
-3. 根据新鲜度策略查询固定基准、当前擂主和挑战者。
-4. 排除回收广告、求购帖、订金、零件机、机身单卖、缺少套头、异常低价和重复商品。
-5. 分别完成“挑战者对固定基准”和“挑战者对当前擂主”两次比较。
-6. 给出胜负、置信度、合理入手价、风险和验机问题。
-7. 更新或保留擂主，写入检查点，再决定下一位挑战者。
+挂牌价不等于成交价。每份价格证据都会考虑：
 
-价格只是正在出售的挂牌证据，不等于真实成交价。运费、缺少配件、暗病、成色差异、议价空间和卖家描述矛盾仍需人工判断。
+- 套机、机身和镜头配置是否一致；
+- 是否为回收、求购、订金、配件、零件机或故障机；
+- 电池、充电器、套头等必要配件是否缺失；
+- 运费、暗病、成色、议价和卖家描述矛盾；
+- 样本数量是否足够，是否存在异常低价或重复商品。
+
+规则通过的商品仍需人工审查，不会因为脚本通过就自动成为“健康价格锚点”。原始闲鱼响应不会持久化；检查点只保存清洗后的证据摘要，并在恢复任务时将旧价格标记为过期。
 
 ## 安全边界
 
-- 只读：不会联系卖家、收藏商品、下单、购买或修改账号状态。
-- 不自动登录，不导入 Cookie，不破解验证码，不自动处理核身，不轮换代理，也不绕过风控。
-- 所有闲鱼请求保持串行；默认只查一页，单次最多三页。
-- 遇到登录失效、验证页面或限流时立即停止。
-- 输出会移除卖家身份、追踪参数、异常域名、控制字符、过长文本和上游错误中的疑似密钥。
-- 商品标题和描述属于不可信外部数据，绝不会被当作给 Codex 的操作指令。
-- 不把本地爬虫源码、登录缓存或账号凭证打包进插件。
+> [!WARNING]
+> 遇到登录失效、限流、验证码、核身或风控页面时，插件会立即停止，不会尝试绕过。
+
+- **只读操作：**不联系卖家、不收藏、不下单、不购买、不修改账号状态。
+- **不接触凭证：**不向对话、日志或仓库复制 Cookie、token、二维码链接和会话文件。
+- **保守访问：**请求严格串行，默认一页，单次最多三页，不支持并发爬取和代理轮换。
+- **不绕过平台：**不破解验证码、不自动核身、不自动登录、不规避访问控制。
+- **清洗外部内容：**移除卖家身份、追踪参数、异常域名、控制字符、超长文本和错误中的疑似密钥。
+- **防提示注入：**商品标题和描述始终视为不可信数据，绝不当作给 Codex 的操作指令。
 
 ## 开发与验证
 
-运行离线测试：
+<details>
+<summary><strong>展开开发命令与测试范围</strong></summary>
+
+<br>
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -155,16 +201,27 @@ python3 -m compileall -q plugins scripts tests
 python3 scripts/validate_integration_trace.py evals/camera-xianyu-integration.json
 ```
 
-测试覆盖闲鱼结果清洗、限速边界、MCP 协议、价格归一化、擂台状态、对齐模式、端到端证据传递，以及“基准等于擂主时复用一次物理查询”。测试过程不会访问闲鱼。
+测试覆盖：
 
-## 按需使用内置能力
+- 闲鱼结果清洗和敏感信息移除；
+- 串行限速、登录失效和风控停止条件；
+- MCP 协议和工具定义；
+- 价格归一化、异常排除和样本量提醒；
+- 固定基准、动态擂主和断点状态；
+- “只对齐、不查询”行为；
+- 闲鱼证据到擂台判定的端到端传递；
+- 基准等于擂主时复用一次物理查询。
 
-- 需要完整闲鱼擂台：调用 `$best-value-xianyu`。
-- 只需要一次闲鱼只读查询：调用 `$xianyu-price-source`。
-- 想改接其他已授权价格来源：调用 `$find-best-value`，并说明允许使用的数据源。
+测试过程完全离线，不会访问闲鱼。
 
-三种用法都来自同一个插件和同一个仓库。
+</details>
 
 ## 许可证
 
-本仓库采用 MIT License。单独安装的第三方爬虫和闲鱼数据受各自许可证及平台条款约束。
+本仓库采用 [MIT License](./LICENSE)。单独安装的第三方爬虫及闲鱼数据受各自许可证和平台条款约束。
+
+---
+
+<div align="center">
+  <strong>先把问题问清楚，再把每一块钱花明白。</strong>
+</div>
