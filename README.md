@@ -6,13 +6,13 @@
 
 ## 整合内容
 
-| 组件 | 职责 | 独立上游仓库 |
-|---|---|---|
-| `best-value-xianyu` | 负责端到端调度 | 当前仓库 |
-| `find-best-value` | 负责擂台规则、价格归一化、状态管理和行为校验 | [`zytsyj/find-best-value`](https://github.com/zytsyj/find-best-value) |
-| `xianyu-price-source` | 负责登录态下的闲鱼只读查询、结果清洗和串行限速 | [`zytsyj/xianyu-price-source`](https://github.com/zytsyj/xianyu-price-source) |
+| 内置组件 | 职责 |
+|---|---|
+| `best-value-xianyu` | 负责端到端调度 |
+| `find-best-value` | 负责擂台规则、价格归一化、状态管理和行为校验 |
+| `xianyu-price-source` | 负责登录态下的闲鱼只读查询、结果清洗和串行限速 |
 
-前两个独立仓库仍可单独使用，也是各自组件的上游来源。本仓库通过 [`UPSTREAMS.json`](UPSTREAMS.json) 锁定兼容提交，并打包经过验证的副本，让普通用户只需安装一次。
+三个组件均完整维护在当前仓库中。用户只需添加一个 marketplace、安装一个插件，无需再下载其他比价 Skill 或闲鱼价格插件。
 
 ## 工作流程
 
@@ -157,21 +157,13 @@ python3 scripts/validate_integration_trace.py evals/camera-xianyu-integration.js
 
 测试覆盖闲鱼结果清洗、限速边界、MCP 协议、价格归一化、擂台状态、对齐模式、端到端证据传递，以及“基准等于擂主时复用一次物理查询”。测试过程不会访问闲鱼。
 
-验证整合包中的代码是否与两个干净、已锁定的本地上游仓库一致：
+## 按需使用内置能力
 
-```bash
-python3 scripts/sync_upstreams.py \
-  --find-best-value-dir ../find-best-value \
-  --xianyu-price-source-dir ../xianyu-price-source
-```
+- 需要完整闲鱼擂台：调用 `$best-value-xianyu`。
+- 只需要一次闲鱼只读查询：调用 `$xianyu-price-source`。
+- 想改接其他已授权价格来源：调用 `$find-best-value`，并说明允许使用的数据源。
 
-只有在明确更新整合包时才添加 `--write`。升级上游提交前，应先有意识地修改 `UPSTREAMS.json`，再同步白名单中的文件并重新运行全部测试。
-
-## 仓库关系
-
-- 想接入其他价格来源：优先使用独立的 [`find-best-value`](https://github.com/zytsyj/find-best-value)。
-- 只需要闲鱼只读查询：可以使用独立的 [`xianyu-price-source`](https://github.com/zytsyj/xianyu-price-source)。
-- 希望安装一次后直接运行完整闲鱼擂台：使用当前整合包。
+三种用法都来自同一个插件和同一个仓库。
 
 ## 许可证
 

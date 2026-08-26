@@ -33,12 +33,5 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(server["command"], "./scripts/launch_mcp")
         self.assertIn("XIANYU_SPIDER_DIR", server["env_vars"])
 
-    def test_upstream_commits_are_full_hashes(self):
-        lock = json.loads((ROOT / "UPSTREAMS.json").read_text())
-        self.assertEqual(set(lock), {"find-best-value", "xianyu-price-source"})
-        for entry in lock.values():
-            self.assertRegex(entry["commit"], r"^[0-9a-f]{40}$")
-
-
 if __name__ == "__main__":
     unittest.main()
