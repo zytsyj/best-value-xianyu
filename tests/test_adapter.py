@@ -32,7 +32,7 @@ class FakeGate:
 
 class FakeBackend:
     def __init__(self, login=None):
-        self.login = login or {
+        self.login_state = login or {
             "logged_in": True,
             "login_expired": False,
             "hint": "ok",
@@ -40,8 +40,16 @@ class FakeBackend:
         }
         self.pages = []
 
+    async def login(self, timeout):
+        return {
+            "status": "success",
+            "source": "xianyu",
+            "logged_in": True,
+            "timeout": timeout,
+        }
+
     async def probe_login(self):
-        return dict(self.login)
+        return dict(self.login_state)
 
     def filters(self, arguments):
         return {"sort": arguments["sort"]}
@@ -120,6 +128,16 @@ class AdapterTests(unittest.TestCase):
         result = asyncio.run(adapter.status())
         self.assertTrue(result["logged_in"])
         self.assertNotIn("user_id", result)
+
+    def test_login_requires_explicit_bounded_timeout(self):
+        backend = FakeBackend()
+        adapter = XianyuAdapter(backend=backend, gate=FakeGate())
+        result = asyncio.run(adapter.login({"timeout_seconds": 90}))
+        self.assertTrue(result["logged_in"])
+        self.assertEqual(result["timeout"], 90)
+        with self.assertRaises(AdapterError) as caught:
+            asyncio.run(adapter.login({"timeout_seconds": 10}))
+        self.assertEqual(caught.exception.code, "invalid_arguments")
 
     def test_search_is_serial_and_structured(self):
         backend = FakeBackend()

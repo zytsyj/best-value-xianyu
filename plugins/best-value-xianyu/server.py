@@ -11,18 +11,40 @@ from typing import Any, Dict, Optional
 from xianyu_adapter import AdapterError, XianyuAdapter
 
 
-SERVER_INFO = {"name": "xianyu-price-source", "version": "0.1.0"}
+SERVER_INFO = {"name": "xianyu-price-source", "version": "0.2.0"}
 
 
 TOOLS = [
     {
         "name": "xianyu_status",
         "description": (
-            "Check whether the user-managed local Xianyu adapter has a valid login. "
+            "Check whether the plugin's private local Xianyu session has a valid login. "
             "Returns no cookies, user ID, or session secrets."
         ),
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"readOnlyHint": True, "destructiveHint": False},
+    },
+    {
+        "name": "xianyu_login",
+        "description": (
+            "Open Xianyu's official login page for a user-completed QR login. Invoke only "
+            "when the user explicitly asks to sign in or initialize Xianyu. The first call "
+            "installs a pinned Playwright package into a private local runtime; it never "
+            "accepts or returns cookies, tokens, or QR callback URLs."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "timeout_seconds": {
+                    "type": "integer",
+                    "minimum": 30,
+                    "maximum": 300,
+                    "default": 180,
+                }
+            },
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": False, "destructiveHint": False},
     },
     {
         "name": "xianyu_search",
@@ -99,6 +121,8 @@ class MCPServer:
                                 "invalid_arguments", "xianyu_status accepts no arguments"
                             )
                         result = tool_result(await self.adapter.status())
+                    elif name == "xianyu_login":
+                        result = tool_result(await self.adapter.login(arguments))
                     elif name == "xianyu_search":
                         result = tool_result(await self.adapter.search(arguments))
                     else:

@@ -6,17 +6,16 @@
       "cwd": ".",
       "enabled": true,
       "env_vars": [
-        "XIANYU_SPIDER_DIR",
-        "XIANYU_PYTHON",
         "XIANYU_MIN_INTERVAL_SECONDS",
         "XIANYU_STATE_DIR",
+        "XIANYU_LEGACY_SESSION_PATH",
         "PYTHONPATH",
         "HOME",
         "USERPROFILE",
         "PATH"
       ],
       "startup_timeout_sec": 10,
-      "tool_timeout_sec": 180
+      "tool_timeout_sec": 660
     }
   }
 }

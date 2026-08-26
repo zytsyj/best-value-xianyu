@@ -1,7 +1,7 @@
 {
   "name": "best-value-xianyu",
-  "version": "0.1.0",
-  "description": "One-install Codex plugin combining iterative best-value tournaments with conservative, read-only Xianyu price evidence.",
+  "version": "0.2.0",
+  "description": "Self-contained Codex plugin combining iterative best-value tournaments with conservative, read-only Xianyu price evidence.",
   "author": {
     "name": "Zhangyuetao",
     "email": "111825801+zytsyj@users.noreply.github.com",
@@ -20,12 +20,13 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "闲鱼最优解擂台",
-    "shortDescription": "一次安装：实时闲鱼取价与逐轮最优解擂台",
-    "longDescription": "将 find-best-value 的固定基准、动态擂主和断点状态，与低频、串行、只读的闲鱼价格源整合成一个插件。每轮只研究一个挑战者，实时查询必要对象，清洗样本后同时对比基准和擂主。",
+    "shortDescription": "内置闲鱼取价与逐轮最优解擂台",
+    "longDescription": "内置精简闲鱼后端，将固定基准、动态擂主和断点状态与低频、串行、只读的实时价格证据整合成一个插件。首次只需在官方页面扫码登录，不再安装或配置第三方爬虫。",
     "developerName": "Zhangyuetao",
     "category": "Shopping",
     "capabilities": [
       "Iterative value tournament",
+      "Built-in Xianyu backend",
       "Read-only Xianyu search",
       "Structured evidence normalization",
       "Resumable checkpoints"

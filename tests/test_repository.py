@@ -31,7 +31,10 @@ class RepositoryTests(unittest.TestCase):
         config = json.loads((PLUGIN / manifest["mcpServers"]).read_text())
         server = config["mcpServers"]["xianyu_price_source"]
         self.assertEqual(server["command"], "./scripts/launch_mcp")
-        self.assertIn("XIANYU_SPIDER_DIR", server["env_vars"])
+        self.assertNotIn("XIANYU_SPIDER_DIR", server["env_vars"])
+        self.assertNotIn("XIANYU_PYTHON", server["env_vars"])
+        self.assertTrue((PLUGIN / "builtin_xianyu.py").is_file())
+        self.assertTrue((PLUGIN / "browser_login.py").is_file())
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Safe local adapter around a user-managed xianyu_spider checkout."""
+"""Safe adapter around the plugin's self-contained Xianyu backend."""
 
 from __future__ import annotations
 
 import asyncio
 import hashlib
-import importlib
 import json
 import os
 import re
-import sys
 import time
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional
 from urllib.parse import urlencode, urlsplit, urlunsplit
+
+from builtin_xianyu import BackendError, BuiltinXianyuBackend, default_state_dir
 
 
 SORT_OPTIONS = {"newest", "price_asc", "price_desc", "default"}
@@ -118,6 +118,9 @@ def normalize_item(raw: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def classify_upstream_error(exc: Exception) -> AdapterError:
+    code = getattr(exc, "code", "")
+    if code:
+        return AdapterError(str(code), redact_message(str(exc)))
     message = str(exc)
     lowered = message.casefold()
     safe_message = redact_message(message)
@@ -198,74 +201,6 @@ class FileRateGate:
             self.release()
 
 
-class UpstreamBackend:
-    def __init__(self, spider_dir: Path):
-        self.spider_dir = spider_dir
-        self.initialized = False
-        self._mtop = None
-        self._handle_data = None
-        self._filters = None
-
-    def load(self) -> None:
-        if self._mtop is not None:
-            return
-        if not (self.spider_dir / "xianyu" / "mtop.py").is_file():
-            raise AdapterError(
-                "setup_required",
-                "XIANYU_SPIDER_DIR must point to a compatible xianyu_spider checkout",
-            )
-        sys.path.insert(0, str(self.spider_dir))
-        try:
-            self._mtop = importlib.import_module("xianyu.mtop")
-            search_module = importlib.import_module("xianyu.search")
-            query_module = importlib.import_module("xianyu.search_query")
-        except Exception as exc:
-            raise AdapterError(
-                "setup_required",
-                f"cannot import xianyu_spider dependencies: {exc}",
-            ) from exc
-        self._handle_data = search_module.handle_data
-        self._filters = query_module.SearchFilters
-
-    async def initialize(self) -> None:
-        self.load()
-        if self.initialized:
-            return
-        try:
-            await self._mtop.init()
-        except Exception as exc:
-            raise classify_upstream_error(exc) from exc
-        self.initialized = True
-
-    async def probe_login(self) -> Dict[str, Any]:
-        await self.initialize()
-        try:
-            return await self._mtop.probe_login()
-        except Exception as exc:
-            raise classify_upstream_error(exc) from exc
-
-    def filters(self, arguments: Dict[str, Any]):
-        try:
-            return self._filters(
-                sort=arguments["sort"],
-                min_price=arguments.get("min_price"),
-                max_price=arguments.get("max_price"),
-                province=arguments.get("province"),
-                city=arguments.get("city"),
-                publish_days=arguments.get("publish_days"),
-            ).normalized()
-        except Exception as exc:
-            raise AdapterError("invalid_arguments", str(exc)) from exc
-
-    async def search_page(self, keyword: str, page: int, filters: Any) -> list:
-        await self.initialize()
-        try:
-            raw = await self._mtop.search(keyword, page, filters=filters)
-            return await self._handle_data(raw)
-        except Exception as exc:
-            raise classify_upstream_error(exc) from exc
-
-
 def validate_search_arguments(value: Dict[str, Any]) -> Dict[str, Any]:
     if not isinstance(value, dict):
         raise AdapterError("invalid_arguments", "arguments must be an object")
@@ -320,19 +255,34 @@ class XianyuAdapter:
         backend: Optional[Any] = None,
         gate: Optional[FileRateGate] = None,
     ):
-        spider_dir = Path(os.environ.get("XIANYU_SPIDER_DIR", "")).expanduser()
-        state_dir = Path(
-            os.environ.get(
-                "XIANYU_STATE_DIR",
-                str(Path.home() / ".cache" / "xianyu-price-source"),
-            )
-        ).expanduser()
+        state_dir = default_state_dir()
         try:
             interval = float(os.environ.get("XIANYU_MIN_INTERVAL_SECONDS", "10"))
         except ValueError:
             interval = 10.0
-        self.backend = backend or UpstreamBackend(spider_dir)
+        self.backend = backend or BuiltinXianyuBackend(state_dir)
         self.gate = gate or FileRateGate(state_dir, interval)
+
+    async def login(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+        if not isinstance(arguments, dict):
+            raise AdapterError("invalid_arguments", "arguments must be an object")
+        unknown = sorted(set(arguments) - {"timeout_seconds"})
+        if unknown:
+            raise AdapterError(
+                "invalid_arguments", f"unknown arguments: {', '.join(unknown)}"
+            )
+        timeout = arguments.get("timeout_seconds", 180)
+        if isinstance(timeout, bool) or not isinstance(timeout, int) or not 30 <= timeout <= 300:
+            raise AdapterError(
+                "invalid_arguments", "timeout_seconds must be an integer from 30 to 300"
+            )
+        try:
+            async with self.gate.slot():
+                return await self.backend.login(timeout)
+        except AdapterError:
+            raise
+        except Exception as exc:
+            raise classify_upstream_error(exc) from exc
 
     async def status(self) -> Dict[str, Any]:
         try:
@@ -359,7 +309,7 @@ class XianyuAdapter:
             raise AdapterError(
                 code,
                 redact_message(snapshot.get("hint") or "")
-                or "Xianyu login is required; log in through the local adapter first.",
+                or "Xianyu login is required; explicitly request the official-page login flow.",
             )
 
         filters = self.backend.filters(args)

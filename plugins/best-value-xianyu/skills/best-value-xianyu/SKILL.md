@@ -1,6 +1,6 @@
 ---
 name: best-value-xianyu
-description: Run an end-to-end, one-challenger-at-a-time best-value tournament using fresh Xianyu listing evidence, a fixed benchmark, and a dynamic champion. Use when the user asks to find the optimal used-market purchase on Xianyu through iterative comparison, especially when every round must refresh prices and compare against both the original benchmark and current leader. Do not use for seller contact, purchasing, login automation, or a simple one-off lookup with no comparison.
+description: Run an end-to-end, one-challenger-at-a-time best-value tournament using fresh Xianyu listing evidence, a fixed benchmark, and a dynamic champion. Use when the user asks to find the optimal used-market purchase on Xianyu through iterative comparison, especially when every round must refresh prices and compare against both the original benchmark and current leader. Do not use for seller contact, purchasing, or a simple one-off lookup with no comparison.
 ---
 
 # Best Value Xianyu
@@ -30,6 +30,6 @@ Do not batch-discover and price many candidates ahead of analysis. Finish the cu
 
 ## Stop conditions
 
-Stop immediately on `login_required`, `login_expired`, `challenge_required`, or `rate_limited`. Never attempt CAPTCHA, identity-check, cookie, or access-control workarounds.
+Stop immediately on `login_required`, `login_expired`, `challenge_required`, or `rate_limited`. Never attempt CAPTCHA, identity-check, cookie, or access-control workarounds. If login is the only issue, offer the bundled official-page login flow, but call `xianyu_login` only after the user explicitly authorizes signing in or switching accounts.
 
 When the user asks for a long unattended run, use an available goal, task, or automation mechanism only when explicitly authorized. Otherwise checkpoint after the completed round and return control.

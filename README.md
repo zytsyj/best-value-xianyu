@@ -5,7 +5,7 @@
 
   <a href="https://github.com/zytsyj/best-value-xianyu/actions/workflows/validate.yml"><img src="https://github.com/zytsyj/best-value-xianyu/actions/workflows/validate.yml/badge.svg" alt="构建状态"></a>
   <a href="https://github.com/zytsyj/best-value-xianyu/releases"><img src="https://img.shields.io/github/v/release/zytsyj/best-value-xianyu?color=ffb800&label=release" alt="最新版本"></a>
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white" alt="Python 3.9+">
   <img src="https://img.shields.io/badge/闲鱼-只读查询-ffb800" alt="闲鱼只读查询">
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/zytsyj/best-value-xianyu?color=2ea44f" alt="MIT License"></a>
 
@@ -31,7 +31,7 @@
 | **🧹 样本清洗** | **📷 真实使用优先** | **💾 可断点继续** |
 | 排除回收、求购、订金、故障、机身单卖和异常低价 | 把参数翻译成对拍照、人像、操控和持有风险的实际影响 | 每轮保存结论；恢复时旧价格自动视为过期 |
 
-整合包内置三个协作组件，但用户只需安装一个插件：
+整合包内置完整闲鱼后端和三个协作组件，用户只需安装一个插件：
 
 | 内置组件 | 负责什么 |
 |---|---|
@@ -75,58 +75,9 @@ flowchart LR
 
 ## 快速开始
 
-### 1. 准备本地闲鱼适配器
+### 1. 安装整合包
 
-<details>
-<summary><strong>展开安装 xianyu_spider</strong></summary>
-
-<br>
-
-前置要求：Python 3.10+，以及你有权使用的闲鱼账号。
-
-```bash
-git clone https://github.com/superboyyy/xianyu_spider.git
-cd xianyu_spider
-git checkout f6b39380b583dcda54c730dc79f31fca8a2687c6
-python3.10 -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
-playwright install chromium
-python spider.py login
-```
-
-请使用二维码或官方浏览器登录。不要把 Cookie、`session.json`、二维码链接或 token 粘贴到 Codex、GitHub Issue 或 Git 仓库。
-
-该爬虫是独立第三方项目。使用前请自行审查其代码、许可证和平台条款。
-
-</details>
-
-### 2. 配置运行环境
-
-```bash
-export XIANYU_SPIDER_DIR=/绝对路径/xianyu_spider
-export XIANYU_PYTHON=/绝对路径/xianyu_spider/.venv/bin/python
-export XIANYU_MIN_INTERVAL_SECONDS=10
-```
-
-请求间隔强制限制在 5～60 秒之间，默认及建议值为 10 秒。
-
-<details>
-<summary><strong>macOS：从桌面图标启动 Codex</strong></summary>
-
-<br>
-
-```bash
-launchctl setenv XIANYU_SPIDER_DIR /绝对路径/xianyu_spider
-launchctl setenv XIANYU_PYTHON /绝对路径/xianyu_spider/.venv/bin/python
-launchctl setenv XIANYU_MIN_INTERVAL_SECONDS 10
-```
-
-设置后彻底退出并重新打开 Codex。重新登录 macOS 后，可能需要再次设置这些变量。
-
-</details>
-
-### 3. 一次安装整合包
+前置要求：Python 3.9+、Chrome 或 Edge，以及你有权使用的闲鱼账号。
 
 ```bash
 codex plugin marketplace add zytsyj/best-value-xianyu
@@ -135,10 +86,21 @@ codex plugin add best-value-xianyu@zytsyj-best-value
 
 安装命令已通过当前 Codex CLI 实测。完成后请重新打开 Codex，并新建一个任务。
 
-> [!NOTE]
-> 如果以前装过独立版 `xianyu-price-source`，可运行 `codex plugin remove xianyu-price-source@zytsyj-xianyu`，避免重复出现同名工具。此操作不会删除本地爬虫或登录数据。
+不需要克隆 `xianyu_spider`，也不需要配置 `XIANYU_SPIDER_DIR`、虚拟环境路径或数据库。
 
-### 4. 开始一场擂台
+### 2. 首次扫码登录
+
+在新任务中输入：
+
+```text
+$xianyu-price-source 打开闲鱼官方登录页，我来扫码登录。
+```
+
+插件会打开闲鱼官方页面，扫码和可能出现的核身都由你本人完成。第一次登录会在插件的私有目录安装固定版本的 Playwright；优先使用电脑里已有的 Chrome 或 Edge，不会静默下载浏览器。插件不要求你粘贴 Cookie、token 或二维码链接。
+
+登录态保存在插件私有数据目录，Unix/macOS 权限强制为 `0600`。请求间隔强制限制在 5～60 秒之间，默认及建议值为 10 秒。
+
+### 3. 开始一场擂台
 
 ```text
 $best-value-xianyu
@@ -182,7 +144,8 @@ $best-value-xianyu 先只对齐预算、需求和擂台规则，不要开始查�
 > 遇到登录失效、限流、验证码、核身或风控页面时，插件会立即停止，不会尝试绕过。
 
 - **只读操作：**不联系卖家、不收藏、不下单、不购买、不修改账号状态。
-- **不接触凭证：**不向对话、日志或仓库复制 Cookie、token、二维码链接和会话文件。
+- **私有凭证：**Cookie 仅保存在本机私有数据目录，不向对话、日志或仓库复制 Cookie、token、二维码链接和会话文件。
+- **人工登录：**只有用户明确要求时才打开官方登录页；扫码、确认和核身始终由用户本人完成。
 - **保守访问：**请求严格串行，默认一页，单次最多三页，不支持并发爬取和代理轮换。
 - **不绕过平台：**不破解验证码、不自动核身、不自动登录、不规避访问控制。
 - **清洗外部内容：**移除卖家身份、追踪参数、异常域名、控制字符、超长文本和错误中的疑似密钥。
@@ -206,6 +169,7 @@ python3 scripts/validate_integration_trace.py evals/camera-xianyu-integration.js
 - 闲鱼结果清洗和敏感信息移除；
 - 串行限速、登录失效和风控停止条件；
 - MCP 协议和工具定义；
+- 内置闲鱼后端、官方页面人工登录入口和 `0600` 会话权限；
 - 价格归一化、异常排除和样本量提醒；
 - 固定基准、动态擂主和断点状态；
 - “只对齐、不查询”行为；
@@ -218,7 +182,7 @@ python3 scripts/validate_integration_trace.py evals/camera-xianyu-integration.js
 
 ## 许可证
 
-本仓库采用 [MIT License](./LICENSE)。单独安装的第三方爬虫及闲鱼数据受各自许可证和平台条款约束。
+本仓库采用 [MIT License](./LICENSE)。插件不再打包或运行第三方闲鱼爬虫；闲鱼页面、账号与数据仍受平台条款约束。
 
 ---
 

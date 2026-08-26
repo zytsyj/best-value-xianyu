@@ -14,6 +14,13 @@ from xianyu_adapter import AdapterError  # noqa: E402
 
 
 class FakeAdapter:
+    async def login(self, arguments):
+        return {
+            "status": "success",
+            "logged_in": True,
+            "timeout_seconds": arguments.get("timeout_seconds", 180),
+        }
+
     async def status(self):
         return {"status": "success", "logged_in": True}
 
@@ -41,7 +48,10 @@ class ServerTests(unittest.TestCase):
             server.dispatch({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         )
         self.assertEqual(listed["result"]["tools"], TOOLS)
-        self.assertTrue(all(tool["annotations"]["readOnlyHint"] for tool in TOOLS))
+        by_name = {tool["name"]: tool for tool in TOOLS}
+        self.assertTrue(by_name["xianyu_status"]["annotations"]["readOnlyHint"])
+        self.assertTrue(by_name["xianyu_search"]["annotations"]["readOnlyHint"])
+        self.assertFalse(by_name["xianyu_login"]["annotations"]["readOnlyHint"])
 
     def test_tool_errors_are_structured(self):
         server = MCPServer(FakeAdapter())
@@ -76,6 +86,26 @@ class ServerTests(unittest.TestCase):
             response["result"]["structuredContent"]["code"], "invalid_arguments"
         )
 
+    def test_explicit_login_tool(self):
+        server = MCPServer(FakeAdapter())
+        response = asyncio.run(
+            server.dispatch(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 5,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "xianyu_login",
+                        "arguments": {"timeout_seconds": 120},
+                    },
+                }
+            )
+        )
+        self.assertTrue(response["result"]["structuredContent"]["logged_in"])
+        self.assertEqual(
+            response["result"]["structuredContent"]["timeout_seconds"], 120
+        )
+
     def test_stdio_wire_protocol(self):
         request = json.dumps({"jsonrpc": "2.0", "id": 9, "method": "tools/list"}) + "\n"
         completed = subprocess.run(
@@ -87,7 +117,7 @@ class ServerTests(unittest.TestCase):
         )
         response = json.loads(completed.stdout)
         self.assertEqual(response["id"], 9)
-        self.assertEqual(len(response["result"]["tools"]), 2)
+        self.assertEqual(len(response["result"]["tools"]), 3)
         self.assertEqual(completed.stderr, "")
 
 
